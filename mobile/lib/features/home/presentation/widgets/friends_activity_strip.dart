@@ -41,7 +41,7 @@ class FriendsActivityStrip extends StatelessWidget {
                 Expanded(
                   child: RichText(
                     text: TextSpan(
-                      style: DefaultTextStyle.of(context).style.copyWith(fontSize: 13, color: AppColors.navy),
+                      style: DefaultTextStyle.of(context).style.copyWith(fontSize: 13, color: AppColors.iconPrimary(context)),
                       children: [
                         TextSpan(text: shown[i].profile.displayName, style: const TextStyle(fontWeight: FontWeight.w700)),
                         TextSpan(text: ' ${_sampleLines[i % _sampleLines.length]}'),

@@ -65,7 +65,13 @@ public class JoinGroupViaInviteCommandHandler(
         var existingRequest = await joinRequestRepository.GetByGroupAndUserAsync(
             group.Id, currentUser.UserId, cancellationToken);
 
-        var isNewOrReopenedRequest = existingRequest is null || existingRequest.Status == GroupJoinRequestStatus.Declined;
+        // Anything other than Pending is safe to reopen here, not just Declined — we already know
+        // (from the existingMembership check above) that the caller is NOT currently a member, so
+        // an Accepted request at this point can only mean they were approved before and have since
+        // left the group. Without reopening it too, that old Accepted row permanently blocks any
+        // future rejoin attempt via a non-admin invite: the join call would silently no-op forever
+        // (no new request, no notification, no error) since neither branch below would ever run.
+        var isNewOrReopenedRequest = existingRequest is null || existingRequest.Status != GroupJoinRequestStatus.Pending;
 
         if (existingRequest is null)
         {
@@ -78,10 +84,11 @@ public class JoinGroupViaInviteCommandHandler(
             });
             await unitOfWork.SaveChangesAsync(cancellationToken);
         }
-        else if (existingRequest.Status == GroupJoinRequestStatus.Declined)
+        else if (existingRequest.Status != GroupJoinRequestStatus.Pending)
         {
-            // Re-using the link after a prior decline re-opens a fresh request rather than
-            // permanently locking the user out — matches the FriendRequest re-open pattern.
+            // Covers both a prior decline and a prior accept-then-leave — re-opens a fresh request
+            // rather than permanently locking the user out, matching the FriendRequest re-open
+            // pattern already used for declined friend requests.
             existingRequest.Status = GroupJoinRequestStatus.Pending;
             existingRequest.CreatedAt = now;
             existingRequest.RespondedAt = null;

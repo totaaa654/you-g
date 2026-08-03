@@ -21,4 +21,16 @@ class ApiConfig {
   }
 
   static const String apiVersion = 'v1';
+
+  /// Resolves a possibly-relative URL (e.g. "/uploads/profile-pictures/xyz.jpg", as returned by
+  /// the profile picture upload endpoint) against [baseUrl]. The backend deliberately returns a
+  /// relative path rather than guessing an absolute one — it has no way to know whether this
+  /// client reaches it via localhost, 10.0.2.2 (Android emulator), a LAN IP, or a deployed domain,
+  /// so resolving it client-side against the same base the client is already using to reach the
+  /// API is the only value that's guaranteed reachable. URLs that are already absolute (e.g.
+  /// Google Sign-In's externally-hosted avatar URLs) pass through unchanged.
+  static String? resolveUrl(String? url) {
+    if (url == null || url.isEmpty || url.startsWith('http')) return url;
+    return '$baseUrl$url';
+  }
 }

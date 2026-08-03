@@ -8,19 +8,23 @@ class AppCard extends StatelessWidget {
     required this.child,
     this.padding = const EdgeInsets.all(16),
     this.onTap,
-    this.color = Colors.white,
+    this.color,
     super.key,
   });
 
   final Widget child;
   final EdgeInsetsGeometry padding;
   final VoidCallback? onTap;
-  final Color color;
+
+  /// Defaults to the active theme's card color (white in light mode, dark surface in dark mode)
+  /// — only pass an explicit value for a deliberately-colored accent card (e.g. a highlighted
+  /// navy card), not as a substitute for the theme default.
+  final Color? color;
 
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: color,
+      color: color ?? Theme.of(context).cardTheme.color,
       borderRadius: BorderRadius.circular(20),
       clipBehavior: Clip.antiAlias,
       elevation: 0,

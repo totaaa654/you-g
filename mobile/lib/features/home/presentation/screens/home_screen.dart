@@ -14,6 +14,7 @@ import '../../../auth/presentation/providers/auth_controller.dart';
 import '../../../availability/domain/entities/availability_block.dart';
 import '../../../availability/presentation/providers/availability_providers.dart';
 import '../../../friends/presentation/providers/friends_providers.dart';
+import '../../../profile/presentation/providers/profile_providers.dart';
 import '../providers/home_providers.dart';
 import '../widgets/friends_activity_strip.dart';
 import '../widgets/suggested_meetup_card.dart';
@@ -31,6 +32,7 @@ class HomeScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final user = ref.watch(authControllerProvider).valueOrNull;
+    final profile = ref.watch(myProfileProvider).valueOrNull;
     final today = DateTime.now();
     final todayKey = DateRangeKey(DateTime(today.year, today.month, today.day), DateTime(today.year, today.month, today.day));
     final todayInstancesAsync = ref.watch(myInstancesProvider(todayKey));
@@ -51,7 +53,7 @@ class HomeScreen extends ConsumerWidget {
             children: [
               Row(
                 children: [
-                  ProfileAvatar(displayName: user?.displayName ?? '', size: 52),
+                  ProfileAvatar(displayName: user?.displayName ?? '', imageUrl: profile?.profilePictureUrl, size: 52),
                   const SizedBox(width: 14),
                   Expanded(
                     child: Column(
@@ -65,13 +67,13 @@ class HomeScreen extends ConsumerWidget {
                   IconButton(
                     onPressed: () => context.push('/notifications'),
                     icon: const Icon(Icons.notifications_none_rounded),
-                    style: IconButton.styleFrom(backgroundColor: AppColors.fog),
+                    style: IconButton.styleFrom(backgroundColor: AppColors.surfaceMuted(context)),
                   ),
                   const SizedBox(width: 8),
                   IconButton(
                     onPressed: () => ref.read(authControllerProvider.notifier).logout(),
                     icon: const Icon(Icons.logout_rounded),
-                    style: IconButton.styleFrom(backgroundColor: AppColors.fog),
+                    style: IconButton.styleFrom(backgroundColor: AppColors.surfaceMuted(context)),
                   ),
                 ],
               ),
@@ -101,7 +103,7 @@ class HomeScreen extends ConsumerWidget {
                                     backgroundColor: Colors.transparent,
                                     child: AvailabilityBadge(status: block.status, dense: true),
                                   ),
-                                  backgroundColor: AppColors.fog,
+                                  backgroundColor: AppColors.surfaceMuted(context),
                                   side: BorderSide.none,
                                 ),
                             ],
@@ -150,7 +152,7 @@ class HomeScreen extends ConsumerWidget {
                               Container(
                                 width: 44,
                                 height: 44,
-                                decoration: BoxDecoration(color: AppColors.fog, borderRadius: BorderRadius.circular(12)),
+                                decoration: BoxDecoration(color: AppColors.surfaceMuted(context), borderRadius: BorderRadius.circular(12)),
                                 child: const Icon(Icons.event_rounded, color: AppColors.accentBlue),
                               ),
                               const SizedBox(width: 12),
@@ -221,8 +223,8 @@ class _QuickAction extends StatelessWidget {
               Container(
                 width: 48,
                 height: 48,
-                decoration: BoxDecoration(color: AppColors.fog, shape: BoxShape.circle),
-                child: Icon(icon, color: AppColors.navy),
+                decoration: BoxDecoration(color: AppColors.surfaceMuted(context), shape: BoxShape.circle),
+                child: Icon(icon, color: AppColors.iconPrimary(context)),
               ),
               const SizedBox(height: 8),
               Text(label, textAlign: TextAlign.center, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),

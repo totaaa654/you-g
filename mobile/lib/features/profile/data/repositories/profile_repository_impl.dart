@@ -29,6 +29,10 @@ class ProfileRepositoryImpl implements ProfileRepository {
       ));
 
   @override
+  Future<Profile> uploadProfilePicture(List<int> bytes, String contentType) async =>
+      _mapProfile(await _remoteDataSource.uploadProfilePicture(bytes, contentType));
+
+  @override
   Future<void> deleteMyAccount() => _remoteDataSource.deleteMyAccount();
 
   @override

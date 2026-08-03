@@ -37,19 +37,21 @@ class _LoadingSkeletonState extends State<LoadingSkeleton> with SingleTickerProv
       animation: _controller,
       builder: (context, child) {
         final t = _controller.value;
+        final base = AppColors.surfaceMuted(context);
+        final highlight = AppColors.isDark(context) ? AppColors.darkBorder : Colors.white;
         return ShaderMask(
           blendMode: BlendMode.srcATop,
           shaderCallback: (bounds) => LinearGradient(
             begin: Alignment(-1 + 3 * t, 0),
             end: Alignment(1 + 3 * t, 0),
-            colors: [AppColors.fog, Colors.white, AppColors.fog],
+            colors: [base, highlight, base],
             stops: const [0.35, 0.5, 0.65],
           ).createShader(bounds),
           child: Container(
             width: widget.width,
             height: widget.height,
             decoration: BoxDecoration(
-              color: AppColors.fog,
+              color: base,
               borderRadius: BorderRadius.circular(widget.borderRadius),
             ),
           ),

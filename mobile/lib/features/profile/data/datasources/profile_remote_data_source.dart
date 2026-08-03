@@ -3,6 +3,10 @@ import 'package:dio/dio.dart';
 import '../dtos/profile_dto.dart';
 import '../dtos/settings_dto.dart';
 
+// Kept short and specific — MultipartFile.fromBytes wants a plausible filename purely for the
+// multipart part's Content-Disposition; the backend derives the real extension from ContentType.
+const _uploadFileName = 'profile-picture';
+
 class ProfileRemoteDataSource {
   ProfileRemoteDataSource(this._dio);
 
@@ -25,6 +29,14 @@ class ProfileRemoteDataSource {
       'timeZoneId': timeZoneId,
       'profilePictureUrl': profilePictureUrl,
     });
+    return ProfileDto.fromJson(response.data as Map<String, dynamic>);
+  }
+
+  Future<ProfileDto> uploadProfilePicture(List<int> bytes, String contentType) async {
+    final formData = FormData.fromMap({
+      'file': MultipartFile.fromBytes(bytes, filename: _uploadFileName, contentType: DioMediaType.parse(contentType)),
+    });
+    final response = await _dio.post('/users/me/profile-picture', data: formData);
     return ProfileDto.fromJson(response.data as Map<String, dynamic>);
   }
 

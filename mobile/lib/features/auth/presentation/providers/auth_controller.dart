@@ -52,6 +52,16 @@ class AuthController extends StateNotifier<AsyncValue<UserSummary?>> {
     }
   }
 
+  Future<void> signInWithGoogle(String idToken) async {
+    state = const AsyncValue.loading();
+    try {
+      final user = await _repository.googleSignIn(idToken);
+      state = AsyncValue.data(user);
+    } on DioException catch (e, st) {
+      state = AsyncValue.error(FailureMapper.fromDioException(e), st);
+    }
+  }
+
   Future<void> logout() async {
     await _repository.logout();
     state = const AsyncValue.data(null);

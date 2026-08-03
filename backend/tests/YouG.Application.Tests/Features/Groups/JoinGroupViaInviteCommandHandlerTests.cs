@@ -151,4 +151,34 @@ public class JoinGroupViaInviteCommandHandlerTests
         Assert.Equal(GroupJoinRequestStatus.Pending, request.Status);
         Assert.Null(request.RespondedAt);
     }
+
+    [Fact]
+    public async Task Handle_MemberCreatedLink_ReusedAfterAcceptThenLeave_ReopensRequest()
+    {
+        // Regression test: a user accepted into the group long ago who has since left is NOT a
+        // current member (no GroupMember row), but their old GroupJoinRequest row is still sitting
+        // there marked Accepted. Before this fix, that stale Accepted row silently blocked a new
+        // request from ever being created on rejoin - no error, no new request, nothing for the
+        // admin to see. Found via a real user report and confirmed against production data.
+        var now = DateTimeOffset.UtcNow;
+        var callerId = Guid.CreateVersion7();
+        var (handler, members, joinRequests, group) = CreateHandler(now, callerId, "MEMBER04", now.AddDays(1), creatorIsAdmin: false);
+        joinRequests.Requests.Add(new GroupJoinRequest
+        {
+            GroupId = group.Id,
+            UserId = callerId,
+            Status = GroupJoinRequestStatus.Accepted,
+            CreatedAt = now.AddDays(-10),
+            RespondedAt = now.AddDays(-10)
+        });
+        // No corresponding GroupMember row — they left after being accepted.
+
+        var result = await handler.Handle(new JoinGroupViaInviteCommand("MEMBER04"), CancellationToken.None);
+
+        Assert.False(result.Joined);
+        Assert.DoesNotContain(members.Members, m => m.UserId == callerId);
+        var request = Assert.Single(joinRequests.Requests);
+        Assert.Equal(GroupJoinRequestStatus.Pending, request.Status);
+        Assert.Null(request.RespondedAt);
+    }
 }

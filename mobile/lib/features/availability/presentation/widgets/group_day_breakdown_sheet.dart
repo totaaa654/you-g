@@ -28,7 +28,7 @@ class GroupDayBreakdownSheet extends StatelessWidget {
       builder: (context, scrollController) => Column(
         children: [
           const SizedBox(height: 12),
-          Container(width: 40, height: 4, decoration: BoxDecoration(color: AppColors.fog, borderRadius: BorderRadius.circular(999))),
+          Container(width: 40, height: 4, decoration: BoxDecoration(color: AppColors.surfaceMuted(context), borderRadius: BorderRadius.circular(999))),
           const SizedBox(height: 16),
           Text(DateFormat('EEEE, MMM d').format(date), style: Theme.of(context).textTheme.titleLarge),
           const SizedBox(height: 8),

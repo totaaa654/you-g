@@ -35,6 +35,24 @@ class MyProfileNotifier extends AsyncNotifier<Profile> {
     state = AsyncValue.data(updated);
   }
 
+  Future<void> uploadProfilePicture(List<int> bytes, String contentType) async {
+    final updated = await ref.read(profileRepositoryProvider).uploadProfilePicture(bytes, contentType);
+    state = AsyncValue.data(updated);
+  }
+
+  /// Sets the profile picture to one of the bundled built-in avatars (e.g. "Avatar_3"),
+  /// stored as a "builtin:Avatar_3" sentinel — see [ProfileAvatar.isBuiltIn].
+  Future<void> selectBuiltInAvatar(String avatarName) async {
+    final current = state.requireValue;
+    final updated = await ref.read(profileRepositoryProvider).updateMyProfile(
+          displayName: current.displayName,
+          bio: current.bio,
+          timeZoneId: current.timeZoneId,
+          profilePictureUrl: 'builtin:$avatarName',
+        );
+    state = AsyncValue.data(updated);
+  }
+
   Future<void> updateSettings({
     required ThemePreference themePreference,
     required bool isSearchable,

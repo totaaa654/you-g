@@ -85,7 +85,7 @@ class _DayAvailabilityEditorState extends ConsumerState<DayAvailabilityEditor> {
               child: Container(
                 width: 40,
                 height: 4,
-                decoration: BoxDecoration(color: AppColors.fog, borderRadius: BorderRadius.circular(999)),
+                decoration: BoxDecoration(color: AppColors.surfaceMuted(context), borderRadius: BorderRadius.circular(999)),
               ),
             ),
             const SizedBox(height: 16),
@@ -142,7 +142,7 @@ class _BlockRow extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-      decoration: BoxDecoration(color: AppColors.fog, borderRadius: BorderRadius.circular(14)),
+      decoration: BoxDecoration(color: AppColors.surfaceMuted(context), borderRadius: BorderRadius.circular(14)),
       child: Row(
         children: [
           AvailabilityBadge(status: block.status, dense: true),
@@ -171,7 +171,7 @@ class _TimeField extends StatelessWidget {
       borderRadius: BorderRadius.circular(16),
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
-        decoration: BoxDecoration(color: AppColors.fog, borderRadius: BorderRadius.circular(16)),
+        decoration: BoxDecoration(color: AppColors.surfaceMuted(context), borderRadius: BorderRadius.circular(16)),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [

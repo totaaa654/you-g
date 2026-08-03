@@ -19,12 +19,14 @@ class FriendTile extends StatelessWidget {
   const FriendTile({
     required this.friend,
     required this.onToggleFavorite,
+    required this.onRemove,
     this.onTap,
     super.key,
   });
 
   final Friend friend;
   final ValueChanged<bool> onToggleFavorite;
+  final VoidCallback onRemove;
   final VoidCallback? onTap;
 
   @override
@@ -60,6 +62,15 @@ class FriendTile extends StatelessWidget {
               friend.isFavorite ? Icons.star_rounded : Icons.star_outline_rounded,
               color: friend.isFavorite ? AppColors.gold : AppColors.unknownGray,
             ),
+          ),
+          PopupMenuButton<String>(
+            icon: const Icon(Icons.more_vert_rounded, color: AppColors.unknownGray),
+            onSelected: (action) {
+              if (action == 'remove') onRemove();
+            },
+            itemBuilder: (context) => const [
+              PopupMenuItem(value: 'remove', child: Text('Remove friend')),
+            ],
           ),
         ],
       ),

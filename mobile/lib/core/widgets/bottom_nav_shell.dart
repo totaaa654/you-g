@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../features/friends/presentation/providers/friends_providers.dart';
 import '../../features/groups/presentation/providers/groups_providers.dart';
 
 /// The 5-tab bottom navigation shell (Home/Friends/Groups/Calendar/Profile). Wraps GoRouter's
@@ -55,6 +56,13 @@ class _BottomNavShellState extends ConsumerState<BottomNavShell> with WidgetsBin
 
   @override
   Widget build(BuildContext context) {
+    // Small red dot on a tab icon when there's something the user hasn't acted on yet — mirrors
+    // the badge pattern from a typical OS-level notification icon. Friends = incoming friend
+    // requests; Groups = pending join requests across every group the user administers.
+    final pendingFriendRequests = ref.watch(incomingFriendRequestsProvider).valueOrNull?.length ?? 0;
+    final pendingJoinRequests = ref.watch(pendingJoinRequestsTotalProvider).valueOrNull ?? 0;
+    final badgeCounts = <int, int>{1: pendingFriendRequests, 2: pendingJoinRequests};
+
     return Scaffold(
       body: widget.navigationShell,
       bottomNavigationBar: BottomNavigationBar(
@@ -66,10 +74,19 @@ class _BottomNavShellState extends ConsumerState<BottomNavShell> with WidgetsBin
           initialLocation: index == widget.navigationShell.currentIndex,
         ),
         items: [
-          for (final item in BottomNavShell._items)
-            BottomNavigationBarItem(icon: Icon(item.icon), activeIcon: Icon(item.activeIcon), label: item.label),
+          for (var i = 0; i < BottomNavShell._items.length; i++)
+            BottomNavigationBarItem(
+              icon: _withBadge(Icon(BottomNavShell._items[i].icon), badgeCounts[i] ?? 0),
+              activeIcon: _withBadge(Icon(BottomNavShell._items[i].activeIcon), badgeCounts[i] ?? 0),
+              label: BottomNavShell._items[i].label,
+            ),
         ],
       ),
     );
+  }
+
+  Widget _withBadge(Widget icon, int count) {
+    if (count <= 0) return icon;
+    return Badge(isLabelVisible: true, child: icon);
   }
 }

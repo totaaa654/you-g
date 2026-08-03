@@ -58,7 +58,7 @@ class ProfileScreen extends ConsumerWidget {
                       const SizedBox(height: 4),
                       Container(
                         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                        decoration: BoxDecoration(color: AppColors.fog, borderRadius: BorderRadius.circular(999)),
+                        decoration: BoxDecoration(color: AppColors.surfaceMuted(context), borderRadius: BorderRadius.circular(999)),
                         child: Text(profile.friendCode, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700)),
                       ),
                       if (profile.bio != null && profile.bio!.isNotEmpty) ...[
@@ -72,7 +72,7 @@ class ProfileScreen extends ConsumerWidget {
                         onPressed: () => showModalBottomSheet(
                           context: context,
                           isScrollControlled: true,
-                          backgroundColor: Colors.white,
+                          backgroundColor: AppColors.surface(context),
                           shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(24))),
                           builder: (context) => EditProfileSheet(profile: profile),
                         ),
@@ -111,7 +111,7 @@ class ProfileScreen extends ConsumerWidget {
                         availabilityScoreAsync.valueOrNull == null
                             ? '—'
                             : '${(availabilityScoreAsync.valueOrNull! * 100).round()}%',
-                        style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w800, color: AppColors.navy),
+                        style: TextStyle(fontSize: 20, fontWeight: FontWeight.w800, color: AppColors.iconPrimary(context)),
                       ),
                     ],
                   ),
@@ -155,7 +155,7 @@ class _StatTile extends StatelessWidget {
         padding: const EdgeInsets.symmetric(vertical: 16),
         child: Column(
           children: [
-            Text(value, style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w800, color: AppColors.navy)),
+            Text(value, style: TextStyle(fontSize: 20, fontWeight: FontWeight.w800, color: AppColors.iconPrimary(context))),
             const SizedBox(height: 4),
             Text(label, style: const TextStyle(fontSize: 11.5, color: AppColors.unknownGray)),
           ],

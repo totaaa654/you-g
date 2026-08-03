@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../theme/app_theme.dart';
+
 enum AppButtonVariant { primary, secondary, text }
 
 /// Thin convenience wrapper over the themed Filled/Outlined/Text buttons — standardizes the
@@ -29,7 +31,7 @@ class AppButton extends StatelessWidget {
             width: 20,
             child: CircularProgressIndicator(
               strokeWidth: 2,
-              color: variant == AppButtonVariant.primary ? Colors.white : null,
+              color: variant == AppButtonVariant.primary ? AppColors.onFilledButton(context) : null,
             ),
           )
         : icon == null

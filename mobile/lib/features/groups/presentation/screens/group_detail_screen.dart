@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -19,13 +21,48 @@ import '../providers/groups_providers.dart';
 
 /// Not part of bottom nav — the hub Smart Time Finder / Create Event / member management
 /// are reached from.
-class GroupDetailScreen extends ConsumerWidget {
+class GroupDetailScreen extends ConsumerStatefulWidget {
   const GroupDetailScreen({required this.groupId, super.key});
 
   final String groupId;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<GroupDetailScreen> createState() => _GroupDetailScreenState();
+}
+
+class _GroupDetailScreenState extends ConsumerState<GroupDetailScreen> {
+  Timer? _pollTimer;
+
+  @override
+  void initState() {
+    super.initState();
+    // Real push (SignalR) is deliberately deferred — see docs/ROADMAP.md's decision log. Same
+    // lightweight poll-based stand-in as `BottomNavShell`'s, scoped to this screen: without it, an
+    // admin sitting on this screen never sees a join request submitted by someone else (or
+    // accepted/declined by a co-admin elsewhere) until they manually pull-to-refresh or leave and
+    // re-enter — the join-requests provider only ever fetched once per screen visit. Invalidating
+    // `groupJoinRequestsProvider` here is harmless for non-admins too: it's only ever `watch`ed
+    // when `isAdmin` is true, so for everyone else this invalidates a provider with no listener,
+    // which is a no-op (no extra network call).
+    _pollTimer = Timer.periodic(const Duration(seconds: 20), (_) => _refresh());
+  }
+
+  @override
+  void dispose() {
+    _pollTimer?.cancel();
+    super.dispose();
+  }
+
+  void _refresh() {
+    final groupId = widget.groupId;
+    ref.invalidate(groupMembersProvider(groupId));
+    ref.invalidate(groupEventsProvider(groupId));
+    ref.invalidate(groupJoinRequestsProvider(groupId));
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final groupId = widget.groupId;
     final groupAsync = ref.watch(groupByIdProvider(groupId));
     final membersAsync = ref.watch(groupMembersProvider(groupId));
     final eventsAsync = ref.watch(groupEventsProvider(groupId));
@@ -55,11 +92,7 @@ class GroupDetailScreen extends ConsumerWidget {
               .toSet();
 
           return RefreshIndicator(
-            onRefresh: () async {
-              ref.invalidate(groupMembersProvider(groupId));
-              ref.invalidate(groupEventsProvider(groupId));
-              if (isAdmin) ref.invalidate(groupJoinRequestsProvider(groupId));
-            },
+            onRefresh: () async => _refresh(),
             child: ListView(
               padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
               children: [
@@ -169,8 +202,8 @@ class GroupDetailScreen extends ConsumerWidget {
                         if (member.role == GroupRole.admin)
                           Container(
                             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                            decoration: BoxDecoration(color: AppColors.fog, borderRadius: BorderRadius.circular(999)),
-                            child: const Text('Admin', style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w700, color: AppColors.navy)),
+                            decoration: BoxDecoration(color: AppColors.surfaceMuted(context), borderRadius: BorderRadius.circular(999)),
+                            child: Text('Admin', style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w700, color: AppColors.iconPrimary(context))),
                           ),
                         if (member.userId != currentUserId)
                           if (friendIds.contains(member.userId))
@@ -185,7 +218,7 @@ class GroupDetailScreen extends ConsumerWidget {
                             )
                           else
                             IconButton(
-                              icon: const Icon(Icons.person_add_alt_1_rounded, color: AppColors.navy),
+                              icon: Icon(Icons.person_add_alt_1_rounded, color: AppColors.iconPrimary(context)),
                               tooltip: 'Add friend',
                               onPressed: () async {
                                 try {
@@ -242,6 +275,21 @@ class GroupDetailScreen extends ConsumerWidget {
                   label: 'Leave group',
                   variant: AppButtonVariant.text,
                   onPressed: () async {
+                    final confirmed = await showDialog<bool>(
+                      context: context,
+                      builder: (context) => AlertDialog(
+                        title: Text('Leave ${group.name}?'),
+                        content: const Text(
+                          "You'll lose access to this group's events and availability. You can rejoin later with an invite.",
+                        ),
+                        actions: [
+                          TextButton(onPressed: () => Navigator.of(context).pop(false), child: const Text('Cancel')),
+                          TextButton(onPressed: () => Navigator.of(context).pop(true), child: const Text('Leave')),
+                        ],
+                      ),
+                    );
+                    if (confirmed != true) return;
+
                     await ref.read(myGroupsProvider.notifier).leaveGroup(groupId);
                     if (context.mounted) context.pop();
                   },

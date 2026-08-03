@@ -23,7 +23,7 @@ class OverlapWindowCard extends StatelessWidget {
 
     return AppCard(
       onTap: onTap,
-      color: highlighted ? AppColors.navy : Colors.white,
+      color: highlighted ? AppColors.navy : null,
       padding: const EdgeInsets.all(18),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -46,7 +46,7 @@ class OverlapWindowCard extends StatelessWidget {
             child: LinearProgressIndicator(
               value: ratio,
               minHeight: 8,
-              backgroundColor: highlighted ? Colors.white.withValues(alpha: 0.2) : AppColors.fog,
+              backgroundColor: highlighted ? Colors.white.withValues(alpha: 0.2) : AppColors.surfaceMuted(context),
               valueColor: AlwaysStoppedAnimation(highlighted ? AppColors.gold : AppColors.availableGreen),
             ),
           ),
@@ -54,7 +54,7 @@ class OverlapWindowCard extends StatelessWidget {
           Text(
             '${window.availableCount} of ${window.totalMembers} available',
             style: TextStyle(
-              color: highlighted ? Colors.white.withValues(alpha: 0.85) : AppColors.navy.withValues(alpha: 0.7),
+              color: highlighted ? Colors.white.withValues(alpha: 0.85) : AppColors.iconPrimary(context).withValues(alpha: 0.7),
               fontWeight: FontWeight.w600,
               fontSize: 13,
             ),

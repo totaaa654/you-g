@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../theme/app_theme.dart';
+import '../utils/api_config.dart';
 
 /// Circular avatar — renders the profile picture when one exists, otherwise falls back to
 /// the display name's initials over a soft navy tint. Every avatar in the app goes through
@@ -26,17 +27,34 @@ class ProfileAvatar extends StatelessWidget {
     return (parts.first.substring(0, 1) + parts.last.substring(0, 1)).toUpperCase();
   }
 
+  static const String builtInPrefix = 'builtin:';
+
+  /// Whether [imageUrl] refers to a bundled built-in avatar rather than an uploaded photo.
+  static bool isBuiltIn(String? imageUrl) => imageUrl != null && imageUrl.startsWith(builtInPrefix);
+
   @override
   Widget build(BuildContext context) {
+    ImageProvider? provider;
+    if (isBuiltIn(imageUrl)) {
+      final name = imageUrl!.substring(builtInPrefix.length);
+      provider = AssetImage('assets/images/Avatars/$name.png');
+    } else {
+      final resolvedUrl = ApiConfig.resolveUrl(imageUrl);
+      if (resolvedUrl != null && resolvedUrl.isNotEmpty) {
+        provider = NetworkImage(resolvedUrl);
+      }
+    }
+
+    final iconColor = AppColors.iconPrimary(context);
     final avatar = CircleAvatar(
       radius: size / 2,
-      backgroundColor: AppColors.navy.withValues(alpha: 0.1),
-      backgroundImage: (imageUrl != null && imageUrl!.isNotEmpty) ? NetworkImage(imageUrl!) : null,
-      child: (imageUrl == null || imageUrl!.isEmpty)
+      backgroundColor: AppColors.surfaceMuted(context),
+      backgroundImage: provider,
+      child: provider == null
           ? Text(
               _initials,
               style: TextStyle(
-                color: AppColors.navy,
+                color: iconColor,
                 fontWeight: FontWeight.w700,
                 fontSize: size * 0.38,
               ),

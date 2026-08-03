@@ -20,7 +20,7 @@ class GroupTile extends StatelessWidget {
           Container(
             width: 48,
             height: 48,
-            decoration: BoxDecoration(color: AppColors.fog, borderRadius: BorderRadius.circular(14)),
+            decoration: BoxDecoration(color: AppColors.surfaceMuted(context), borderRadius: BorderRadius.circular(14)),
             child: const Icon(Icons.groups_rounded, color: AppColors.accentBlue),
           ),
           const SizedBox(width: 14),

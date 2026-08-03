@@ -33,6 +33,7 @@ class NotificationsRepositoryImpl implements NotificationsRepository {
         type: NotificationType.fromJson(dto.type),
         title: dto.title,
         body: dto.body,
+        payload: dto.payload,
         isRead: dto.isRead,
         createdAt: dto.createdAt,
       );

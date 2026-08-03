@@ -76,25 +76,25 @@ class SettingsScreen extends ConsumerWidget {
               SwitchListTile(
                 title: const Text('Friend requests'),
                 value: settings.notifyOnFriendRequest,
-                activeThumbColor: AppColors.navy,
+                activeThumbColor: Theme.of(context).colorScheme.primary,
                 onChanged: (v) => _applySettings(ref, settings, (s) => s.copyWith(notifyOnFriendRequest: v)),
               ),
               SwitchListTile(
                 title: const Text('Group invites'),
                 value: settings.notifyOnGroupInvite,
-                activeThumbColor: AppColors.navy,
+                activeThumbColor: Theme.of(context).colorScheme.primary,
                 onChanged: (v) => _applySettings(ref, settings, (s) => s.copyWith(notifyOnGroupInvite: v)),
               ),
               SwitchListTile(
                 title: const Text('Event reminders'),
                 value: settings.notifyOnEventReminder,
-                activeThumbColor: AppColors.navy,
+                activeThumbColor: Theme.of(context).colorScheme.primary,
                 onChanged: (v) => _applySettings(ref, settings, (s) => s.copyWith(notifyOnEventReminder: v)),
               ),
               SwitchListTile(
                 title: const Text('Schedule updates'),
                 value: settings.notifyOnScheduleUpdate,
-                activeThumbColor: AppColors.navy,
+                activeThumbColor: Theme.of(context).colorScheme.primary,
                 onChanged: (v) => _applySettings(ref, settings, (s) => s.copyWith(notifyOnScheduleUpdate: v)),
               ),
               const _SectionHeader('Privacy'),
@@ -102,7 +102,7 @@ class SettingsScreen extends ConsumerWidget {
                 title: const Text('Show me in search'),
                 subtitle: const Text('Friends and group members can always find you regardless'),
                 value: settings.isSearchable,
-                activeThumbColor: AppColors.navy,
+                activeThumbColor: Theme.of(context).colorScheme.primary,
                 onChanged: (v) => _applySettings(ref, settings, (s) => s.copyWith(isSearchable: v)),
               ),
               ListTile(

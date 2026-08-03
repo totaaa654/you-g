@@ -58,6 +58,12 @@ class FakeAuthRepository implements AuthRepository {
   }
 
   @override
+  Future<UserSummary> googleSignIn(String idToken) async {
+    loggedInUser = _testUser;
+    return _testUser;
+  }
+
+  @override
   Future<void> logout() async {
     logoutCalled = true;
     loggedInUser = null;

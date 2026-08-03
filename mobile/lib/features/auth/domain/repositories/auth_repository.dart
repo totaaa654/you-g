@@ -11,6 +11,8 @@ abstract class AuthRepository {
 
   Future<UserSummary> login({required String email, required String password});
 
+  Future<UserSummary> googleSignIn(String idToken);
+
   Future<void> logout();
 
   /// Restores the cached user for a locally-stored session, or null if there isn't one.

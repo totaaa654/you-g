@@ -71,3 +71,34 @@ final pushNotificationServiceProvider = Provider<PushNotificationService>(PushNo
 /// A push that arrives while the app is already open — used to sync the in-app notifications
 /// list instead of relying on the OS-level banner (which foreground messages don't show anyway).
 final firebaseOnMessageProvider = StreamProvider<RemoteMessage>((ref) => FirebaseMessaging.onMessage);
+
+/// Fires when the user taps a push notification while the app is backgrounded (not terminated).
+final firebaseOnMessageOpenedAppProvider = StreamProvider<RemoteMessage>((ref) => FirebaseMessaging.onMessageOpenedApp);
+
+/// `/friends`, `/groups`, `/calendar`, `/home`, and `/profile` are bottom-nav shell branches
+/// (`StatefulShellRoute.indexedStack`), which manage their own root `Navigator` internally —
+/// reaching them via `GoRouter.push` (rather than `go`) creates a second `Navigator` competing
+/// for the same root key and crashes with "A GlobalKey was used multiple times". Standalone
+/// detail routes like `/groups/:id`/`/events/:id` don't have that restriction and are meant to be
+/// pushed on top of the shell, same as every other in-app navigation to them.
+enum PushNavigationMode { push, go }
+
+typedef PushRoute = ({String path, PushNavigationMode mode});
+
+/// Where a push notification's tap should navigate, based on its `data` payload. Mirrors the
+/// backend's `NotificationDispatcher` payload shape (groupId/eventId/friendRequestId) — FCM
+/// delivers it as a flat data map rather than the JSON-encoded string the in-app notifications
+/// list stores, so this reads the keys directly instead of going through `AppNotification`.
+/// Returns null (no navigation) if the payload doesn't match a known shape.
+PushRoute? routeForPushData(Map<String, dynamic> data) {
+  final eventId = data['eventId'];
+  if (eventId != null) return (path: '/events/$eventId', mode: PushNavigationMode.push);
+
+  final groupId = data['groupId'];
+  if (groupId != null) return (path: '/groups/$groupId', mode: PushNavigationMode.push);
+
+  final friendRequestId = data['friendRequestId'];
+  if (friendRequestId != null) return (path: '/friends', mode: PushNavigationMode.go);
+
+  return null;
+}
