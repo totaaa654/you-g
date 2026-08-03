@@ -26,7 +26,7 @@ class AppSearchBar extends StatelessWidget {
         hintText: hintText,
         prefixIcon: const Icon(Icons.search_rounded),
         filled: true,
-        fillColor: AppColors.fog,
+        fillColor: AppColors.surfaceMuted(context),
         contentPadding: const EdgeInsets.symmetric(vertical: 14),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(14),
@@ -38,7 +38,7 @@ class AppSearchBar extends StatelessWidget {
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(14),
-          borderSide: const BorderSide(color: AppColors.navy, width: 1.5),
+          borderSide: BorderSide(color: AppColors.iconPrimary(context), width: 1.5),
         ),
       ),
     );

@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/theme/app_theme.dart';
 import '../../../../core/widgets/app_search_bar.dart';
 import '../../../../core/widgets/empty_state.dart';
 import '../../../../core/widgets/loading_skeleton.dart';
+import '../../domain/entities/friend.dart';
 import '../../domain/entities/friend_request_status.dart';
 import '../providers/friends_providers.dart';
 import '../widgets/add_friend_sheet.dart';
@@ -24,10 +26,29 @@ class _FriendsScreenState extends ConsumerState<FriendsScreen> {
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
-      backgroundColor: Colors.white,
+      backgroundColor: AppColors.surface(context),
       shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(24))),
       builder: (context) => const AddFriendSheet(),
     ).then((_) => ref.invalidate(incomingFriendRequestsProvider));
+  }
+
+  Future<void> _removeFriend(Friend friend) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text('Remove ${friend.profile.displayName}?'),
+        content: const Text(
+          "You'll no longer see each other's availability. You'd need to send a new friend request to reconnect.",
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.of(context).pop(false), child: const Text('Cancel')),
+          TextButton(onPressed: () => Navigator.of(context).pop(true), child: const Text('Remove')),
+        ],
+      ),
+    );
+    if (confirmed != true) return;
+
+    await ref.read(friendsListProvider.notifier).removeFriend(friend.profile.id);
   }
 
   @override
@@ -124,6 +145,7 @@ class _FriendsScreenState extends ConsumerState<FriendsScreen> {
                       friend: friend,
                       onToggleFavorite: (value) =>
                           ref.read(friendsListProvider.notifier).setFavorite(friend.profile.id, value),
+                      onRemove: () => _removeFriend(friend),
                     ),
                     const SizedBox(height: 10),
                   ],
@@ -142,6 +164,7 @@ class _FriendsScreenState extends ConsumerState<FriendsScreen> {
                       friend: friend,
                       onToggleFavorite: (value) =>
                           ref.read(friendsListProvider.notifier).setFavorite(friend.profile.id, value),
+                      onRemove: () => _removeFriend(friend),
                     ),
                     const SizedBox(height: 10),
                   ],

@@ -40,7 +40,7 @@ class FriendRequestTile extends StatelessWidget {
             onPressed: onDecline,
             icon: const Icon(Icons.close_rounded),
             color: AppColors.unknownGray,
-            style: IconButton.styleFrom(backgroundColor: AppColors.fog),
+            style: IconButton.styleFrom(backgroundColor: AppColors.surfaceMuted(context)),
           ),
           const SizedBox(width: 8),
           IconButton(

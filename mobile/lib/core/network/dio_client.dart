@@ -6,7 +6,7 @@ import '../utils/api_config.dart';
 /// Centralizes token attach + refresh-on-401 in one place instead of scattering it across
 /// every API call site (docs/02-ARCHITECTURE.md Section 6.2).
 class DioClient {
-  DioClient(this._tokenStorage) {
+  DioClient(this._tokenStorage, {this.onSessionExpired}) {
     _dio = Dio(BaseOptions(
       baseUrl: '${ApiConfig.baseUrl}/api/${ApiConfig.apiVersion}',
       connectTimeout: const Duration(seconds: 10),
@@ -44,6 +44,12 @@ class DioClient {
             }
           } else {
             await _tokenStorage.clear();
+            // The refresh token is dead too (expired/revoked), not just the access token — this
+            // is a real session end, not a routine token rotation. Without this, nothing else in
+            // the app finds out: `authControllerProvider`'s cached state stays "signed in" forever,
+            // so GoRouter never redirects away from the authenticated shell, and every screen just
+            // keeps re-attempting requests that 401 in a loop instead of bouncing to login.
+            onSessionExpired?.call();
           }
         }
 
@@ -55,6 +61,7 @@ class DioClient {
   late final Dio _dio;
   late final Dio _refreshDio;
   final TokenStorage _tokenStorage;
+  final void Function()? onSessionExpired;
 
   Dio get dio => _dio;
 

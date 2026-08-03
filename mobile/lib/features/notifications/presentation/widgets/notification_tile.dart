@@ -26,7 +26,7 @@ class NotificationTile extends StatelessWidget {
     return AppCard(
       onTap: onTap,
       padding: const EdgeInsets.all(14),
-      color: notification.isRead ? Colors.white : AppColors.fog,
+      color: notification.isRead ? null : AppColors.surfaceMuted(context),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -53,7 +53,7 @@ class NotificationTile extends StatelessWidget {
             ),
           ),
           if (!notification.isRead)
-            Container(width: 8, height: 8, margin: const EdgeInsets.only(top: 4), decoration: const BoxDecoration(color: AppColors.navy, shape: BoxShape.circle)),
+            Container(width: 8, height: 8, margin: const EdgeInsets.only(top: 4), decoration: BoxDecoration(color: AppColors.iconPrimary(context), shape: BoxShape.circle)),
         ],
       ),
     );

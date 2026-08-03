@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
+import 'package:latlong2/latlong.dart';
 
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/widgets/app_button.dart';
@@ -96,6 +98,38 @@ class EventDetailScreen extends ConsumerWidget {
                             ),
                           ],
                         ),
+                        if (confirmedLocation != null) ...[
+                          const SizedBox(height: 10),
+                          ClipRRect(
+                            borderRadius: BorderRadius.circular(16),
+                            child: SizedBox(
+                              height: 140,
+                              child: IgnorePointer(
+                                child: FlutterMap(
+                                  options: MapOptions(
+                                    initialCenter: LatLng(confirmedLocation.latitude, confirmedLocation.longitude),
+                                    initialZoom: 15,
+                                    interactionOptions: const InteractionOptions(flags: InteractiveFlag.none),
+                                  ),
+                                  children: [
+                                    TileLayer(
+                                      urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+                                      userAgentPackageName: 'com.youg.youg',
+                                    ),
+                                    MarkerLayer(markers: [
+                                      Marker(
+                                        point: LatLng(confirmedLocation.latitude, confirmedLocation.longitude),
+                                        width: 40,
+                                        height: 40,
+                                        child: const Icon(Icons.location_pin, size: 36, color: AppColors.busyRed),
+                                      ),
+                                    ]),
+                                  ],
+                                ),
+                              ),
+                            ),
+                          ),
+                        ],
                         const SizedBox(height: 24),
 
                         Text('Your attendance', style: Theme.of(context).textTheme.titleMedium),
@@ -126,7 +160,7 @@ class EventDetailScreen extends ConsumerWidget {
                             Expanded(child: Text('Reminder', style: Theme.of(context).textTheme.titleMedium)),
                             Switch(
                               value: true,
-                              activeThumbColor: AppColors.navy,
+                              activeThumbColor: Theme.of(context).colorScheme.primary,
                               onChanged: (_) => ScaffoldMessenger.of(context)
                                   .showSnackBar(const SnackBar(content: Text('Per-event reminders are coming soon.'))),
                             ),
@@ -205,7 +239,7 @@ class EventDetailScreen extends ConsumerWidget {
                                 : () => showModalBottomSheet(
                                       context: context,
                                       isScrollControlled: true,
-                                      backgroundColor: Colors.white,
+                                      backgroundColor: AppColors.surface(context),
                                       shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(24))),
                                       builder: (context) => ConfirmEventSheet(
                                         timeOptions: detail.timeOptions,

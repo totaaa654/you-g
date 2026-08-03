@@ -1,10 +1,14 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
+import 'package:latlong2/latlong.dart';
 
+import '../../../../core/maps/picked_location.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/widgets/app_button.dart';
+import '../../../../core/widgets/location_picker_screen.dart';
 import '../../../groups/presentation/providers/groups_providers.dart';
 import '../providers/events_providers.dart';
 
@@ -37,6 +41,7 @@ class _CreateEventScreenState extends ConsumerState<CreateEventScreen> {
   late TimeOfDay _startTime = _parseStartTime(widget.initialStartTime);
   late TimeOfDay _endTime = TimeOfDay(hour: (_startTime.hour + 2) % 24, minute: _startTime.minute);
 
+  PickedLocation? _pickedLocation;
   bool _submitting = false;
 
   @override
@@ -67,6 +72,23 @@ class _CreateEventScreenState extends ConsumerState<CreateEventScreen> {
     setState(() => isStart ? _startTime = picked : _endTime = picked);
   }
 
+  Future<void> _pickLocation() async {
+    final initial = _pickedLocation;
+    final result = await Navigator.of(context).push<PickedLocation>(
+      MaterialPageRoute(
+        builder: (_) => LocationPickerScreen(
+          initialLocation: initial == null ? null : LatLng(initial.latitude, initial.longitude),
+        ),
+      ),
+    );
+    if (result == null) return;
+
+    setState(() {
+      _pickedLocation = result;
+      if (result.address != null) _locationAddressController.text = result.address!;
+    });
+  }
+
   Future<void> _submit() async {
     if (!_formKey.currentState!.validate()) return;
     setState(() => _submitting = true);
@@ -79,13 +101,10 @@ class _CreateEventScreenState extends ConsumerState<CreateEventScreen> {
             maxAttendees: int.tryParse(_maxAttendeesController.text.trim()),
             initialStartUtc: _combine(_startTime),
             initialEndUtc: _combine(_endTime),
-            initialLocationName: _locationNameController.text.trim().isEmpty ? null : _locationNameController.text.trim(),
+            initialLocationName: _pickedLocation == null ? null : _locationNameController.text.trim(),
             initialLocationAddress: _locationAddressController.text.trim().isEmpty ? null : _locationAddressController.text.trim(),
-            // No map picker yet (see the placeholder below) - the backend only requires
-            // coordinates alongside a location name, so this is a honest placeholder value
-            // until a real picker exists, not a real "location".
-            initialLocationLatitude: _locationNameController.text.trim().isEmpty ? null : 0,
-            initialLocationLongitude: _locationNameController.text.trim().isEmpty ? null : 0,
+            initialLocationLatitude: _pickedLocation?.latitude,
+            initialLocationLongitude: _pickedLocation?.longitude,
           );
       ref.invalidate(groupEventsProvider(widget.groupId));
       if (!mounted) return;
@@ -167,25 +186,76 @@ class _CreateEventScreenState extends ConsumerState<CreateEventScreen> {
                 const SizedBox(height: 20),
                 Text('Location', style: Theme.of(context).textTheme.titleMedium),
                 const SizedBox(height: 10),
-                // Manual entry, not a live picker — matches the OpenStreetMap-over-Google-Maps
-                // decision (no interactive map wired yet, this is the placeholder).
-                Container(
-                  height: 110,
-                  decoration: BoxDecoration(color: AppColors.fog, borderRadius: BorderRadius.circular(16)),
-                  alignment: Alignment.center,
-                  child: const Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Icon(Icons.map_outlined, color: AppColors.unknownGray, size: 28),
-                      SizedBox(height: 6),
-                      Text('Map preview coming soon', style: TextStyle(color: AppColors.unknownGray, fontSize: 12)),
-                    ],
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(16),
+                  child: InkWell(
+                    onTap: _pickLocation,
+                    child: SizedBox(
+                      height: 130,
+                      child: _pickedLocation == null
+                          ? Container(
+                              color: AppColors.surfaceMuted(context),
+                              alignment: Alignment.center,
+                              child: const Column(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Icon(Icons.map_outlined, color: AppColors.unknownGray, size: 28),
+                                  SizedBox(height: 6),
+                                  Text('Tap to choose a location on the map',
+                                      style: TextStyle(color: AppColors.unknownGray, fontSize: 12)),
+                                ],
+                              ),
+                            )
+                          : Stack(
+                              children: [
+                                IgnorePointer(
+                                  child: FlutterMap(
+                                    options: MapOptions(
+                                      initialCenter: LatLng(_pickedLocation!.latitude, _pickedLocation!.longitude),
+                                      initialZoom: 15,
+                                      interactionOptions: const InteractionOptions(flags: InteractiveFlag.none),
+                                    ),
+                                    children: [
+                                      TileLayer(
+                                        urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+                                        userAgentPackageName: 'com.youg.youg',
+                                      ),
+                                      MarkerLayer(markers: [
+                                        Marker(
+                                          point: LatLng(_pickedLocation!.latitude, _pickedLocation!.longitude),
+                                          width: 40,
+                                          height: 40,
+                                          child: const Icon(Icons.location_pin, size: 36, color: AppColors.busyRed),
+                                        ),
+                                      ]),
+                                    ],
+                                  ),
+                                ),
+                                Positioned(
+                                  right: 8,
+                                  bottom: 8,
+                                  child: Container(
+                                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                                    decoration: BoxDecoration(
+                                      color: Colors.white.withValues(alpha: 0.9),
+                                      borderRadius: BorderRadius.circular(20),
+                                    ),
+                                    child: const Text('Tap to change', style: TextStyle(fontSize: 11)),
+                                  ),
+                                ),
+                              ],
+                            ),
+                    ),
                   ),
                 ),
                 const SizedBox(height: 12),
                 TextFormField(
                   controller: _locationNameController,
                   decoration: const InputDecoration(labelText: 'Location name (optional)'),
+                  validator: (value) {
+                    if (_pickedLocation == null) return null;
+                    return (value == null || value.trim().isEmpty) ? 'Name this location' : null;
+                  },
                 ),
                 const SizedBox(height: 12),
                 TextFormField(
@@ -198,7 +268,7 @@ class _CreateEventScreenState extends ConsumerState<CreateEventScreen> {
                   error: (_, _) => const SizedBox.shrink(),
                   data: (group) => Container(
                     padding: const EdgeInsets.all(14),
-                    decoration: BoxDecoration(color: AppColors.fog, borderRadius: BorderRadius.circular(14)),
+                    decoration: BoxDecoration(color: AppColors.surfaceMuted(context), borderRadius: BorderRadius.circular(14)),
                     child: Row(
                       children: [
                         const Icon(Icons.info_outline_rounded, color: AppColors.accentBlue, size: 20),
@@ -206,7 +276,7 @@ class _CreateEventScreenState extends ConsumerState<CreateEventScreen> {
                         Expanded(
                           child: Text(
                             'Everyone in ${group.name} will be able to see and join this event.',
-                            style: const TextStyle(fontSize: 12.5, color: AppColors.navy),
+                            style: TextStyle(fontSize: 12.5, color: AppColors.iconPrimary(context)),
                           ),
                         ),
                       ],
@@ -239,10 +309,10 @@ class _PickerField extends StatelessWidget {
       borderRadius: BorderRadius.circular(16),
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
-        decoration: BoxDecoration(color: AppColors.fog, borderRadius: BorderRadius.circular(16)),
+        decoration: BoxDecoration(color: AppColors.surfaceMuted(context), borderRadius: BorderRadius.circular(16)),
         child: Row(
           children: [
-            Icon(icon, size: 18, color: AppColors.navy.withValues(alpha: 0.6)),
+            Icon(icon, size: 18, color: AppColors.iconPrimary(context).withValues(alpha: 0.6)),
             const SizedBox(width: 10),
             Expanded(
               child: Column(

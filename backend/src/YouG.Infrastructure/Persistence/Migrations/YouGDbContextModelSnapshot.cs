@@ -180,6 +180,9 @@ namespace YouG.Infrastructure.Persistence.Migrations
                     b.Property<int?>("MaxAttendees")
                         .HasColumnType("integer");
 
+                    b.Property<bool>("ReminderSent")
+                        .HasColumnType("boolean");
+
                     b.Property<short>("Status")
                         .HasColumnType("smallint");
 
@@ -200,6 +203,8 @@ namespace YouG.Infrastructure.Persistence.Migrations
                     b.HasIndex("CreatedByUserId");
 
                     b.HasIndex("GroupId", "Status");
+
+                    b.HasIndex("Status", "ReminderSent");
 
                     b.ToTable("Events", (string)null);
                 });

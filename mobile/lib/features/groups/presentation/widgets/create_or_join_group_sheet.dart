@@ -61,7 +61,13 @@ class _CreateOrJoinGroupSheetState extends ConsumerState<CreateOrJoinGroupSheet>
       _error = null;
     });
     try {
-      final result = await ref.read(myGroupsProvider.notifier).joinByInviteCode(_codeController.text.trim());
+      // `TextCapitalization.characters` on the field below only hints mobile virtual keyboards —
+      // it has no effect when typing with a physical keyboard (e.g. Flutter Web in a desktop
+      // browser), so a lowercase-typed code needs normalizing here rather than trusting the field
+      // to already contain it uppercase. The backend also normalizes independently, but fixing it
+      // here means a `flutter build web` alone resolves this without needing the API redeployed.
+      final code = _codeController.text.trim().toUpperCase();
+      final result = await ref.read(myGroupsProvider.notifier).joinByInviteCode(code);
       if (!mounted) return;
       Navigator.of(context).pop();
       if (!result.joined) {
@@ -91,15 +97,15 @@ class _CreateOrJoinGroupSheetState extends ConsumerState<CreateOrJoinGroupSheet>
                 child: Container(
                   width: 40,
                   height: 4,
-                  decoration: BoxDecoration(color: AppColors.fog, borderRadius: BorderRadius.circular(999)),
+                  decoration: BoxDecoration(color: AppColors.surfaceMuted(context), borderRadius: BorderRadius.circular(999)),
                 ),
               ),
               const SizedBox(height: 16),
               TabBar(
                 controller: _tabController,
-                labelColor: AppColors.navy,
+                labelColor: AppColors.iconPrimary(context),
                 unselectedLabelColor: AppColors.unknownGray,
-                indicatorColor: AppColors.navy,
+                indicatorColor: AppColors.iconPrimary(context),
                 tabs: const [Tab(text: 'Create group'), Tab(text: 'Join with code')],
               ),
               const SizedBox(height: 16),

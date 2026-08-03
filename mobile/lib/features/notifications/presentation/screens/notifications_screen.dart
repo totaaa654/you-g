@@ -1,11 +1,41 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../../../core/widgets/empty_state.dart';
 import '../../../../core/widgets/loading_skeleton.dart';
 import '../../domain/entities/app_notification.dart';
+import '../../domain/entities/notification_type.dart';
 import '../providers/notifications_providers.dart';
 import '../widgets/notification_tile.dart';
+
+/// Where tapping a notification should take you — falls back to the Notifications list itself
+/// (a no-op) if the expected payload field is missing, rather than throwing or navigating
+/// somewhere wrong for an old/malformed notification row.
+///
+/// `/friends` is a bottom-nav shell branch (`StatefulShellRoute.indexedStack`), which manages its
+/// own root `Navigator` internally — `push`ing into it creates a second `Navigator` competing for
+/// the same root key and crashes with "A GlobalKey was used multiple times". Shell branch roots
+/// must be reached with `go`, same as the bottom-nav tabs themselves; only the standalone detail
+/// routes below (`/groups/:id`, `/events/:id`) are safe to `push`.
+void _openNotification(BuildContext context, AppNotification notification) {
+  switch (notification.type) {
+    case NotificationType.friendRequest:
+      context.go('/friends');
+    case NotificationType.groupInvite:
+      final groupId = notification.groupId;
+      if (groupId != null) context.push('/groups/$groupId');
+    case NotificationType.scheduleUpdate:
+    case NotificationType.eventReminder:
+      final eventId = notification.eventId;
+      final groupId = notification.groupId;
+      if (eventId != null) {
+        context.push('/events/$eventId');
+      } else if (groupId != null) {
+        context.push('/groups/$groupId');
+      }
+  }
+}
 
 class NotificationsScreen extends ConsumerWidget {
   const NotificationsScreen({super.key});
@@ -77,7 +107,10 @@ class NotificationsScreen extends ConsumerWidget {
                 for (final notification in entry.value) ...[
                   NotificationTile(
                     notification: notification,
-                    onTap: () => ref.read(notificationsListProvider.notifier).markAsRead(notification.id),
+                    onTap: () {
+                      ref.read(notificationsListProvider.notifier).markAsRead(notification.id);
+                      _openNotification(context, notification);
+                    },
                   ),
                   const SizedBox(height: 10),
                 ],

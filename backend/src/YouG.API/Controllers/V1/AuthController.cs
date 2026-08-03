@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using YouG.API.Contracts.Auth;
 using YouG.Application.Features.Auth.Commands.ForgotPassword;
+using YouG.Application.Features.Auth.Commands.GoogleSignIn;
 using YouG.Application.Features.Auth.Commands.Login;
 using YouG.Application.Features.Auth.Commands.Logout;
 using YouG.Application.Features.Auth.Commands.Refresh;
@@ -36,6 +37,14 @@ public class AuthController(ISender sender) : ControllerBase
     public async Task<ActionResult<AuthResultDto>> Login(LoginRequest request, CancellationToken cancellationToken)
     {
         var result = await sender.Send(new LoginCommand(request.Email, request.Password), cancellationToken);
+        return Ok(result);
+    }
+
+    [HttpPost("google")]
+    [ProducesResponseType<AuthResultDto>(StatusCodes.Status200OK)]
+    public async Task<ActionResult<AuthResultDto>> GoogleSignIn(GoogleSignInRequest request, CancellationToken cancellationToken)
+    {
+        var result = await sender.Send(new GoogleSignInCommand(request.IdToken), cancellationToken);
         return Ok(result);
     }
 

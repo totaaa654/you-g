@@ -8,6 +8,7 @@ import '../../domain/entities/group.dart';
 import '../../domain/entities/group_join_request.dart';
 import '../../domain/entities/group_join_request_response.dart';
 import '../../domain/entities/group_member.dart';
+import '../../domain/entities/group_role.dart';
 import '../../domain/entities/join_group_result.dart';
 import '../../domain/repositories/groups_repository.dart';
 
@@ -27,6 +28,27 @@ final groupMembersProvider =
 final groupByIdProvider = FutureProvider.family.autoDispose<Group, String>(
   (ref, groupId) => ref.watch(groupsRepositoryProvider).getGroupById(groupId),
 );
+
+/// Total pending join requests across every group the current user administers — powers the red
+/// dot on the Groups tab. Watches `myGroupsProvider`, so it automatically refreshes on the same
+/// 20s poll `BottomNavShell` already runs against it — no separate timer needed here.
+final pendingJoinRequestsTotalProvider = FutureProvider.autoDispose<int>((ref) async {
+  final userId = ref.watch(authControllerProvider.select((s) => s.valueOrNull?.id));
+  if (userId == null) return 0;
+
+  final groups = ref.watch(myGroupsProvider).valueOrNull ?? const [];
+  if (groups.isEmpty) return 0;
+
+  final repository = ref.watch(groupsRepositoryProvider);
+  var total = 0;
+  for (final group in groups) {
+    final members = await repository.getMembers(group.id);
+    final isAdmin = members.any((m) => m.userId == userId && m.role == GroupRole.admin);
+    if (!isAdmin) continue;
+    total += (await repository.getJoinRequests(group.id)).length;
+  }
+  return total;
+});
 
 // autoDispose so leaving Group Detail and coming back refetches — without it, a request
 // created after the admin's first visit to this screen would never show up until a full app

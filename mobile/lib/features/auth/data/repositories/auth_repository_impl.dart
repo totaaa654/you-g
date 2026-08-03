@@ -38,6 +38,12 @@ class AuthRepositoryImpl implements AuthRepository {
   }
 
   @override
+  Future<UserSummary> googleSignIn(String idToken) async {
+    final result = await _remoteDataSource.googleSignIn(idToken);
+    return _persistAndMap(result);
+  }
+
+  @override
   Future<void> logout() async {
     final refreshToken = await _tokenStorage.readRefreshToken();
     if (refreshToken != null) {

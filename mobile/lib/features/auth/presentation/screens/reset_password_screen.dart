@@ -154,10 +154,10 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen> {
           FilledButton(
             onPressed: _isSubmitting ? null : _submit,
             child: _isSubmitting
-                ? const SizedBox(
+                ? SizedBox(
                     height: 20,
                     width: 20,
-                    child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
+                    child: CircularProgressIndicator(strokeWidth: 2, color: AppColors.onFilledButton(context)),
                   )
                 : const Text('Reset password'),
           ),

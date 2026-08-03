@@ -112,6 +112,10 @@ else
     app.UseHttpsRedirection();
 }
 
+// Profile pictures are meant to be publicly viewable (e.g. on another member's profile) without
+// requiring the viewer to be authenticated, so this sits outside UseAuthentication/UseAuthorization.
+app.UseStaticFiles();
+
 app.UseAuthentication();
 app.UseAuthorization();
 

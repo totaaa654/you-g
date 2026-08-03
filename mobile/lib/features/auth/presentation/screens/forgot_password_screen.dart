@@ -96,10 +96,10 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
           FilledButton(
             onPressed: _isSubmitting ? null : _submit,
             child: _isSubmitting
-                ? const SizedBox(
+                ? SizedBox(
                     height: 20,
                     width: 20,
-                    child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
+                    child: CircularProgressIndicator(strokeWidth: 2, color: AppColors.onFilledButton(context)),
                   )
                 : const Text('Send reset link'),
           ),
@@ -119,7 +119,7 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const Icon(Icons.mark_email_read_outlined, size: 56, color: AppColors.navy),
+        Icon(Icons.mark_email_read_outlined, size: 56, color: AppColors.iconPrimary(context)),
         const SizedBox(height: 16),
         Text('Check your email', style: Theme.of(context).textTheme.headlineMedium, textAlign: TextAlign.center),
         const SizedBox(height: 8),

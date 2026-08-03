@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../theme/app_theme.dart';
+
 /// A "Continue with {provider}" button matching common modern auth-screen conventions.
 /// Falls back to a plain colored initial if the provider's logo asset isn't present yet.
 class SocialLoginButton extends StatelessWidget {
@@ -23,9 +25,9 @@ class SocialLoginButton extends StatelessWidget {
     return OutlinedButton(
       onPressed: onPressed,
       style: OutlinedButton.styleFrom(
-        backgroundColor: Colors.white,
-        side: BorderSide(color: Colors.grey.shade300),
-        foregroundColor: Colors.black87,
+        backgroundColor: AppColors.surface(context),
+        side: BorderSide(color: AppColors.hairline(context)),
+        foregroundColor: AppColors.iconPrimary(context),
       ),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.center,

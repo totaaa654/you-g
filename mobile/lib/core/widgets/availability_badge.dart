@@ -11,16 +11,16 @@ class AvailabilityBadge extends StatelessWidget {
   final AvailabilityStatus status;
   final bool dense;
 
-  (Color, Color) get _colors => switch (status) {
+  (Color, Color) _colors(BuildContext context) => switch (status) {
         AvailabilityStatus.available => (AppColors.availableGreen.withValues(alpha: 0.12), AppColors.availableGreen),
         AvailabilityStatus.busy => (AppColors.busyRed.withValues(alpha: 0.12), AppColors.busyRed),
         AvailabilityStatus.maybe => (AppColors.maybeGold.withValues(alpha: 0.22), const Color(0xFF8A6A1A)),
-        AvailabilityStatus.unknown => (AppColors.fog, AppColors.unknownGray),
+        AvailabilityStatus.unknown => (AppColors.surfaceMuted(context), AppColors.unknownGray),
       };
 
   @override
   Widget build(BuildContext context) {
-    final (background, foreground) = _colors;
+    final (background, foreground) = _colors(context);
 
     if (dense) {
       return Container(

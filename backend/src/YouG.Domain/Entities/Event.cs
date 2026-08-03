@@ -17,6 +17,11 @@ public class Event : Entity
     public EventStatus Status { get; set; } = EventStatus.Proposed;
     public Guid? ConfirmedTimeOptionId { get; set; }
     public Guid? ConfirmedLocationOptionId { get; set; }
+
+    /// <summary>Set once the "starting soon" reminder has been dispatched, so the reminder job's
+    /// periodic scan doesn't re-notify members on a later tick.</summary>
+    public bool ReminderSent { get; set; }
+
     public DateTimeOffset CreatedAt { get; set; }
     public DateTimeOffset UpdatedAt { get; set; }
 }

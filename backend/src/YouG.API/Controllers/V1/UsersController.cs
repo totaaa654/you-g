@@ -5,6 +5,7 @@ using Microsoft.AspNetCore.Mvc;
 using YouG.API.Contracts.Users;
 using YouG.Application.Features.Profile.Commands.DeleteMyAccount;
 using YouG.Application.Features.Profile.Commands.UpdateMyProfile;
+using YouG.Application.Features.Profile.Commands.UploadProfilePicture;
 using YouG.Application.Features.Profile.Dtos;
 using YouG.Application.Features.Profile.Queries.GetMyProfile;
 using YouG.Application.Features.Profile.Queries.GetPublicProfile;
@@ -36,6 +37,23 @@ public class UsersController(ISender sender) : ControllerBase
             new UpdateMyProfileCommand(request.DisplayName, request.Bio, request.TimeZoneId, request.ProfilePictureUrl),
             cancellationToken);
 
+        return Ok(result);
+    }
+
+    [HttpPost("me/profile-picture")]
+    [RequestSizeLimit(5_000_000)]
+    [ProducesResponseType<ProfileDto>(StatusCodes.Status200OK)]
+    public async Task<ActionResult<ProfileDto>> UploadProfilePicture(IFormFile? file, CancellationToken cancellationToken)
+    {
+        if (file is null)
+        {
+            return BadRequest();
+        }
+
+        await using var stream = new MemoryStream();
+        await file.CopyToAsync(stream, cancellationToken);
+
+        var result = await sender.Send(new UploadProfilePictureCommand(stream.ToArray(), file.ContentType), cancellationToken);
         return Ok(result);
     }
 

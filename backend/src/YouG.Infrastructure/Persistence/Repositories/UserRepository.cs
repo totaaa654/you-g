@@ -15,6 +15,9 @@ public class UserRepository(YouGDbContext dbContext) : IUserRepository
     public Task<User?> GetByEmailAsync(string email, CancellationToken cancellationToken) =>
         dbContext.Users.FirstOrDefaultAsync(u => u.Email == email, cancellationToken);
 
+    public Task<User?> GetByGoogleIdAsync(string googleId, CancellationToken cancellationToken) =>
+        dbContext.Users.FirstOrDefaultAsync(u => u.GoogleId == googleId, cancellationToken);
+
     public Task<User?> GetByFriendCodeAsync(string friendCode, CancellationToken cancellationToken) =>
         dbContext.Users.FirstOrDefaultAsync(u => u.FriendCode == friendCode, cancellationToken);
 

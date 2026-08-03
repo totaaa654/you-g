@@ -12,6 +12,8 @@ abstract class ProfileRepository {
     String? profilePictureUrl,
   });
 
+  Future<Profile> uploadProfilePicture(List<int> bytes, String contentType);
+
   Future<void> deleteMyAccount();
 
   Future<Settings> updateMySettings({

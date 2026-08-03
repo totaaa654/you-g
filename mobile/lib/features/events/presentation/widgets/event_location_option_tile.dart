@@ -26,7 +26,7 @@ class EventLocationOptionTile extends StatelessWidget {
               ],
             ),
           ),
-          Text('${option.voteCount}', style: const TextStyle(fontWeight: FontWeight.w700, color: AppColors.navy)),
+          Text('${option.voteCount}', style: TextStyle(fontWeight: FontWeight.w700, color: AppColors.iconPrimary(context))),
           const SizedBox(width: 6),
           IconButton(
             onPressed: onToggleVote,

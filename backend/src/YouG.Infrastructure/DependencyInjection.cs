@@ -8,9 +8,11 @@ using Microsoft.Extensions.Logging;
 using YouG.Application.Common;
 using YouG.Application.Common.Interfaces;
 using YouG.Application.Features.Availability.Jobs;
+using YouG.Application.Features.Events.Jobs;
 using YouG.Infrastructure.Auth;
 using YouG.Infrastructure.BackgroundJobs;
 using YouG.Infrastructure.Email;
+using YouG.Infrastructure.Files;
 using YouG.Infrastructure.Persistence;
 using YouG.Infrastructure.Persistence.Repositories;
 using YouG.Infrastructure.Push;
@@ -49,13 +51,20 @@ public static class DependencyInjection
         services.AddScoped<INotificationRepository, NotificationRepository>();
         services.AddScoped<INotificationDispatcher, NotificationDispatcher>();
         services.AddScoped<IPasswordResetTokenRepository, PasswordResetTokenRepository>();
+        services.AddScoped<IFileStorage, LocalFileStorage>();
         services.AddScoped<IUnitOfWork, UnitOfWork>();
         services.AddSingleton<IDateTimeProvider, DateTimeProvider>();
         services.AddSingleton<IPasswordHasher, PasswordHasher>();
         services.AddSingleton<ITokenService, JwtTokenService>();
 
+        services.Configure<GoogleAuthSettings>(configuration.GetSection(GoogleAuthSettings.SectionName));
+        services.AddSingleton<IGoogleTokenVerifier, GoogleTokenVerifier>();
+
         services.AddScoped<IRecurrenceMaterializationJob, RecurrenceMaterializationJob>();
         services.AddHostedService<RecurrenceMaterializationBackgroundService>();
+
+        services.AddScoped<IEventReminderJob, EventReminderJob>();
+        services.AddHostedService<EventReminderBackgroundService>();
 
         services.Configure<FirebaseSettings>(configuration.GetSection(FirebaseSettings.SectionName));
         AddPushNotifications(services, configuration, environment);

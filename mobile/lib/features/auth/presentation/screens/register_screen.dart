@@ -6,8 +6,8 @@ import '../../../../core/error/failure.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/widgets/auth_header.dart';
 import '../../../../core/widgets/or_divider.dart';
-import '../../../../core/widgets/social_login_button.dart';
 import '../providers/auth_controller.dart';
+import '../widgets/google_sign_in_button.dart';
 
 class RegisterScreen extends ConsumerStatefulWidget {
   const RegisterScreen({super.key});
@@ -44,10 +44,6 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
           // Settings exists. UTC is a safe, unsurprising default until then.
           timeZoneId: 'UTC',
         );
-  }
-
-  void _showComingSoon(String feature) {
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('$feature is coming soon.')));
   }
 
   @override
@@ -89,7 +85,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                               child: Text(
                                 'Log in',
                                 style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                                      color: AppColors.navy,
+                                      color: Theme.of(context).colorScheme.primary,
                                       fontWeight: FontWeight.w800,
                                       decoration: TextDecoration.underline,
                                     ),
@@ -142,23 +138,17 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                         FilledButton(
                           onPressed: isLoading ? null : _submit,
                           child: isLoading
-                              ? const SizedBox(
+                              ? SizedBox(
                                   height: 20,
                                   width: 20,
-                                  child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
+                                  child: CircularProgressIndicator(strokeWidth: 2, color: AppColors.onFilledButton(context)),
                                 )
                               : const Text('Create account'),
                         ),
                         const SizedBox(height: 24),
                         const OrDivider(),
                         const SizedBox(height: 24),
-                        SocialLoginButton(
-                          label: 'Continue with Google',
-                          logoAssetPath: 'assets/images/google_logo.png',
-                          fallbackInitial: 'G',
-                          fallbackColor: const Color(0xFF4285F4),
-                          onPressed: isLoading ? () {} : () => _showComingSoon('Google Sign-In'),
-                        ),
+                        const GoogleSignInButton(),
                       ],
                     ),
                   ),

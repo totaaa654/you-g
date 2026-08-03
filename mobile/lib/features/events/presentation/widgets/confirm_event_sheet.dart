@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
-import '../../../../core/theme/app_theme.dart';
 import '../../../../core/widgets/app_button.dart';
 import '../../domain/entities/event_location_option.dart';
 import '../../domain/entities/event_time_option.dart';
@@ -61,7 +60,7 @@ class _ConfirmEventSheetState extends State<ConfirmEventSheet> {
                     RadioListTile<String>(
                       value: option.id,
                       title: Text('${DateFormat('MMM d, h:mm a').format(option.startUtc.toLocal())} (${option.voteCount} votes)'),
-                      activeColor: AppColors.navy,
+                      activeColor: Theme.of(context).colorScheme.primary,
                       contentPadding: EdgeInsets.zero,
                     ),
                 ],
@@ -78,7 +77,7 @@ class _ConfirmEventSheetState extends State<ConfirmEventSheet> {
                     RadioListTile<String>(
                       value: option.id,
                       title: Text('${option.name} (${option.voteCount} votes)'),
-                      activeColor: AppColors.navy,
+                      activeColor: Theme.of(context).colorScheme.primary,
                       contentPadding: EdgeInsets.zero,
                     ),
                 ],

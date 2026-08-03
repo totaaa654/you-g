@@ -34,7 +34,7 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
-      backgroundColor: Colors.white,
+      backgroundColor: AppColors.surface(context),
       shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(24))),
       builder: (context) => DayAvailabilityEditor(date: date, rangeKey: rangeKey),
     );
@@ -44,7 +44,7 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
-      backgroundColor: Colors.white,
+      backgroundColor: AppColors.surface(context),
       shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(24))),
       builder: (context) => GroupDayBreakdownSheet(
         date: date,
@@ -221,7 +221,7 @@ class _MonthView extends ConsumerWidget {
                 child: Container(
                   margin: const EdgeInsets.all(3),
                   decoration: BoxDecoration(
-                    color: isToday ? AppColors.navy.withValues(alpha: 0.08) : null,
+                    color: isToday ? Theme.of(context).colorScheme.primary.withValues(alpha: 0.08) : null,
                     borderRadius: BorderRadius.circular(12),
                   ),
                   child: Column(
@@ -311,7 +311,7 @@ class _WeekDayCard extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.all(14),
         decoration: BoxDecoration(
-          color: isToday ? AppColors.navy.withValues(alpha: 0.06) : AppColors.fog,
+          color: isToday ? Theme.of(context).colorScheme.primary.withValues(alpha: 0.08) : AppColors.surfaceMuted(context),
           borderRadius: BorderRadius.circular(16),
         ),
         child: Row(
@@ -431,7 +431,7 @@ class _GroupMonthView extends ConsumerWidget {
                 child: Container(
                   margin: const EdgeInsets.all(3),
                   decoration: BoxDecoration(
-                    color: isToday ? AppColors.navy.withValues(alpha: 0.08) : null,
+                    color: isToday ? Theme.of(context).colorScheme.primary.withValues(alpha: 0.08) : null,
                     borderRadius: BorderRadius.circular(12),
                   ),
                   child: Column(
@@ -535,7 +535,7 @@ class _GroupWeekDayCard extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.all(14),
         decoration: BoxDecoration(
-          color: isToday ? AppColors.navy.withValues(alpha: 0.06) : AppColors.fog,
+          color: isToday ? Theme.of(context).colorScheme.primary.withValues(alpha: 0.08) : AppColors.surfaceMuted(context),
           borderRadius: BorderRadius.circular(16),
         ),
         child: Row(
