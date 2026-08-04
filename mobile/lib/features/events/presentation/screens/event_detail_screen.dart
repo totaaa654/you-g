@@ -58,8 +58,17 @@ class EventDetailScreen extends ConsumerWidget {
                 foregroundColor: Colors.white,
                 iconTheme: const IconThemeData(color: Colors.white),
                 flexibleSpace: FlexibleSpaceBar(
-                  titlePadding: const EdgeInsets.only(left: 16, bottom: 16, right: 60),
-                  title: Text(event.title, style: const TextStyle(color: Colors.white, fontSize: 16)),
+                  // left: 56, not 16 - clears the default leading back-button area. At 16, the
+                  // title text renders overlapping the back arrow once the app bar collapses to
+                  // its pinned toolbar height, since FlexibleSpaceBar's title shifts left/down
+                  // into that same row on collapse without automatically avoiding the leading icon.
+                  titlePadding: const EdgeInsets.only(left: 56, bottom: 16, right: 60),
+                  title: Text(
+                    event.title,
+                    style: const TextStyle(color: Colors.white, fontSize: 16),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
                   background: Container(decoration: const BoxDecoration(gradient: AppColors.backgroundGradient)),
                 ),
               ),
