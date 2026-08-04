@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:geolocator/geolocator.dart';
 import 'package:latlong2/latlong.dart';
 
 import '../maps/geocoding_service.dart';
@@ -29,6 +30,7 @@ class _LocationPickerScreenState extends ConsumerState<LocationPickerScreen> {
   List<GeocodingResult> _searchResults = [];
   bool _searching = false;
   bool _confirming = false;
+  bool _locating = false;
 
   @override
   void dispose() {
@@ -64,6 +66,47 @@ class _LocationPickerScreenState extends ConsumerState<LocationPickerScreen> {
     });
     _mapController.move(target, 16);
     FocusScope.of(context).unfocus();
+  }
+
+  Future<void> _useCurrentLocation() async {
+    setState(() => _locating = true);
+    try {
+      if (!await Geolocator.isLocationServiceEnabled()) {
+        _showLocationError('Turn on location services to use this.');
+        return;
+      }
+
+      var permission = await Geolocator.checkPermission();
+      if (permission == LocationPermission.denied) {
+        permission = await Geolocator.requestPermission();
+      }
+      if (permission == LocationPermission.denied || permission == LocationPermission.deniedForever) {
+        _showLocationError("Location access is off — enable it in your device settings to use this.");
+        return;
+      }
+
+      final position = await Geolocator.getCurrentPosition(
+        locationSettings: const LocationSettings(accuracy: LocationAccuracy.medium),
+      );
+      if (!mounted) return;
+
+      final target = LatLng(position.latitude, position.longitude);
+      setState(() {
+        _center = target;
+        _searchResults = [];
+        _searchController.clear();
+      });
+      _mapController.move(target, 16);
+    } catch (_) {
+      _showLocationError("Couldn't get your location. Try again.");
+    } finally {
+      if (mounted) setState(() => _locating = false);
+    }
+  }
+
+  void _showLocationError(String message) {
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
   }
 
   Future<void> _confirm() async {
@@ -163,6 +206,23 @@ class _LocationPickerScreenState extends ConsumerState<LocationPickerScreen> {
                     ),
                   ),
               ],
+            ),
+          ),
+          Positioned(
+            bottom: 92,
+            right: 16,
+            child: FloatingActionButton.small(
+              heroTag: 'use-current-location',
+              onPressed: _locating ? null : _useCurrentLocation,
+              backgroundColor: AppColors.surface(context),
+              foregroundColor: AppColors.iconPrimary(context),
+              child: _locating
+                  ? SizedBox(
+                      height: 18,
+                      width: 18,
+                      child: CircularProgressIndicator(strokeWidth: 2, color: AppColors.iconPrimary(context)),
+                    )
+                  : const Icon(Icons.my_location_rounded),
             ),
           ),
           Positioned(
