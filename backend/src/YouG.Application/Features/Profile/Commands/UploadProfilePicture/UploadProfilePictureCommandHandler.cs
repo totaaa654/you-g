@@ -18,6 +18,7 @@ public class UploadProfilePictureCommandHandler(
         var user = await userRepository.GetByIdAsync(currentUser.UserId, cancellationToken)
             ?? throw new NotFoundException("User not found.");
 
+        var previousUrl = user.ProfilePictureUrl;
         var extension = ExtensionFor(request.ContentType);
 
         // Deliberately relative, not an absolute URL built from a server-side "base URL" guess —
@@ -30,6 +31,16 @@ public class UploadProfilePictureCommandHandler(
         user.UpdatedAt = dateTimeProvider.UtcNow;
 
         await unitOfWork.SaveChangesAsync(cancellationToken);
+
+        // Only after the new URL is safely persisted — deleting first and having SaveChangesAsync
+        // fail would leave the user pointing at a file that no longer exists. Only ever a previously
+        // *uploaded* file, never a "builtin:Avatar_3" sentinel or an external (e.g. Google) URL —
+        // IFileStorage itself refuses anything outside its own uploads folder regardless, but
+        // checking the prefix here avoids even attempting it for the common no-op cases.
+        if (previousUrl is not null && previousUrl.StartsWith("/uploads/profile-pictures/", StringComparison.Ordinal))
+        {
+            await fileStorage.DeleteProfilePictureAsync(previousUrl, cancellationToken);
+        }
 
         return new ProfileDto(
             user.Id, user.Email, user.Username, user.DisplayName, user.Bio,

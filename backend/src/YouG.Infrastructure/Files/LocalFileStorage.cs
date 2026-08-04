@@ -21,4 +21,38 @@ public class LocalFileStorage(IHostEnvironment environment) : IFileStorage
 
         return $"/uploads/profile-pictures/{fileName}";
     }
+
+    public Task DeleteProfilePictureAsync(string relativeUrl, CancellationToken cancellationToken)
+    {
+        // Only ever delete within the profile-pictures upload folder, and only a bare filename
+        // (no path separators after stripping the expected prefix) — defends against a malformed
+        // or unexpected `relativeUrl` value (e.g. a "builtin:" sentinel or an external URL that
+        // slipped through) being used to reach outside the intended directory.
+        const string prefix = "/uploads/profile-pictures/";
+        if (!relativeUrl.StartsWith(prefix, StringComparison.Ordinal))
+        {
+            return Task.CompletedTask;
+        }
+
+        var fileName = relativeUrl[prefix.Length..];
+        if (fileName.Contains('/') || fileName.Contains('\\'))
+        {
+            return Task.CompletedTask;
+        }
+
+        var uploadsDir = Path.Combine(environment.ContentRootPath, "wwwroot", "uploads", "profile-pictures");
+        var filePath = Path.Combine(uploadsDir, fileName);
+
+        try
+        {
+            File.Delete(filePath);
+        }
+        catch (IOException)
+        {
+            // Best-effort — a file already gone (or briefly locked) isn't worth failing the
+            // surrounding request over.
+        }
+
+        return Task.CompletedTask;
+    }
 }
