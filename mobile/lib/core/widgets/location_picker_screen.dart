@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -42,22 +44,39 @@ class _LocationPickerScreenState extends ConsumerState<LocationPickerScreen> {
   late LatLng _center = widget.initialLocation ?? _defaultCenter;
   List<GeocodingResult> _searchResults = [];
   bool _searching = false;
+  bool _searchFailed = false;
   bool _confirming = false;
   bool _locating = false;
+  Timer? _debounce;
 
   @override
   void dispose() {
+    _debounce?.cancel();
     _searchController.dispose();
     super.dispose();
   }
 
-  Future<void> _search(String query) async {
+  /// Debounced, not fired on every keystroke — Nominatim's usage policy caps public requests at
+  /// 1/second, and typing a place name fires several keystrokes well within that window. Without
+  /// this, normal typing speed alone was enough to get every search rejected with a 429, which
+  /// then silently looked exactly like "no results found" (see the try/catch below).
+  void _onQueryChanged(String query) {
+    _debounce?.cancel();
     if (query.trim().length < 3) {
-      setState(() => _searchResults = []);
+      setState(() {
+        _searchResults = [];
+        _searchFailed = false;
+      });
       return;
     }
+    _debounce = Timer(const Duration(milliseconds: 500), () => _search(query));
+  }
 
-    setState(() => _searching = true);
+  Future<void> _search(String query) async {
+    setState(() {
+      _searching = true;
+      _searchFailed = false;
+    });
     try {
       final results = await ref
           .read(geocodingServiceProvider)
@@ -70,7 +89,13 @@ class _LocationPickerScreenState extends ConsumerState<LocationPickerScreen> {
       setState(() => _searchResults = results);
     } catch (_) {
       if (!mounted) return;
-      setState(() => _searchResults = []);
+      // Surfaced, not swallowed — an empty _searchResults list looks identical to "genuinely no
+      // matches" otherwise, which made a rate-limited/network-failed search indistinguishable
+      // from "that place doesn't exist" and impossible to tell apart from the UI alone.
+      setState(() {
+        _searchResults = [];
+        _searchFailed = true;
+      });
     } finally {
       if (mounted) setState(() => _searching = false);
     }
@@ -246,10 +271,44 @@ class _LocationPickerScreenState extends ConsumerState<LocationPickerScreen> {
                           borderSide: BorderSide.none,
                         ),
                       ),
-                      onChanged: _search,
+                      onChanged: _onQueryChanged,
                     ),
                   ),
-                  if (_searchResults.isNotEmpty)
+                  if (_searchFailed)
+                    Container(
+                      margin: const EdgeInsets.only(top: 6),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 14,
+                        vertical: 10,
+                      ),
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(14),
+                        boxShadow: [
+                          BoxShadow(
+                            color: Colors.black.withValues(alpha: 0.1),
+                            blurRadius: 8,
+                          ),
+                        ],
+                      ),
+                      child: Row(
+                        children: [
+                          const Icon(
+                            Icons.error_outline_rounded,
+                            size: 18,
+                            color: AppColors.busyRed,
+                          ),
+                          const SizedBox(width: 8),
+                          const Expanded(
+                            child: Text(
+                              "Couldn't search right now — try again in a moment.",
+                              style: TextStyle(fontSize: 12.5),
+                            ),
+                          ),
+                        ],
+                      ),
+                    )
+                  else if (_searchResults.isNotEmpty)
                     Container(
                       margin: const EdgeInsets.only(top: 6),
                       constraints: const BoxConstraints(maxHeight: 240),
