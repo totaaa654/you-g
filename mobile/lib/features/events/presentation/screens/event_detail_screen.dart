@@ -8,6 +8,7 @@ import 'package:latlong2/latlong.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/loading_skeleton.dart';
+import '../../../../core/widgets/location_picker_screen.dart';
 import '../../../../core/widgets/profile_avatar.dart';
 import '../../../auth/presentation/providers/auth_controller.dart';
 import '../../../groups/presentation/providers/groups_providers.dart';
@@ -102,28 +103,54 @@ class EventDetailScreen extends ConsumerWidget {
                           const SizedBox(height: 10),
                           ClipRRect(
                             borderRadius: BorderRadius.circular(16),
-                            child: SizedBox(
-                              height: 140,
-                              child: IgnorePointer(
-                                child: FlutterMap(
-                                  options: MapOptions(
-                                    initialCenter: LatLng(confirmedLocation.latitude, confirmedLocation.longitude),
-                                    initialZoom: 15,
-                                    interactionOptions: const InteractionOptions(flags: InteractiveFlag.none),
+                            child: InkWell(
+                              onTap: () => Navigator.of(context).push(
+                                MaterialPageRoute(
+                                  builder: (_) => LocationPickerScreen(
+                                    initialLocation: LatLng(confirmedLocation.latitude, confirmedLocation.longitude),
+                                    readOnly: true,
                                   ),
+                                ),
+                              ),
+                              child: SizedBox(
+                                height: 140,
+                                child: Stack(
                                   children: [
-                                    TileLayer(
-                                      urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
-                                      userAgentPackageName: 'com.youg.youg',
-                                    ),
-                                    MarkerLayer(markers: [
-                                      Marker(
-                                        point: LatLng(confirmedLocation.latitude, confirmedLocation.longitude),
-                                        width: 40,
-                                        height: 40,
-                                        child: const Icon(Icons.location_pin, size: 36, color: AppColors.busyRed),
+                                    IgnorePointer(
+                                      child: FlutterMap(
+                                        options: MapOptions(
+                                          initialCenter: LatLng(confirmedLocation.latitude, confirmedLocation.longitude),
+                                          initialZoom: 15,
+                                          interactionOptions: const InteractionOptions(flags: InteractiveFlag.none),
+                                        ),
+                                        children: [
+                                          TileLayer(
+                                            urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+                                            userAgentPackageName: 'com.youg.youg',
+                                          ),
+                                          MarkerLayer(markers: [
+                                            Marker(
+                                              point: LatLng(confirmedLocation.latitude, confirmedLocation.longitude),
+                                              width: 40,
+                                              height: 40,
+                                              child: const Icon(Icons.location_pin, size: 36, color: AppColors.busyRed),
+                                            ),
+                                          ]),
+                                        ],
                                       ),
-                                    ]),
+                                    ),
+                                    Positioned(
+                                      right: 8,
+                                      bottom: 8,
+                                      child: Container(
+                                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                                        decoration: BoxDecoration(
+                                          color: Colors.white.withValues(alpha: 0.9),
+                                          borderRadius: BorderRadius.circular(20),
+                                        ),
+                                        child: const Text('Tap to view map', style: TextStyle(fontSize: 11)),
+                                      ),
+                                    ),
                                   ],
                                 ),
                               ),
