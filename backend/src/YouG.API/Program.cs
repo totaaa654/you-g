@@ -2,6 +2,7 @@ using System.Text;
 using System.Text.Json.Serialization;
 using Asp.Versioning;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi.Models;
 using YouG.API.Middleware;
@@ -10,6 +11,7 @@ using YouG.Application;
 using YouG.Application.Common.Interfaces;
 using YouG.Infrastructure;
 using YouG.Infrastructure.Auth;
+using YouG.Infrastructure.Persistence;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -120,6 +122,17 @@ app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapControllers();
+
+// Only runs in the deployed container (ASPNETCORE_ENVIRONMENT=Production, set in backend/Dockerfile) -
+// local dev keeps applying migrations manually via `dotnet ef database update`, and integration
+// tests already migrate their own Testcontainers Postgres in IntegrationTestWebApplicationFactory.
+// A single-instance deployment like this one has no separate migration job to run this as, so the
+// app migrates itself on startup instead.
+if (app.Environment.IsProduction())
+{
+    using var scope = app.Services.CreateScope();
+    await scope.ServiceProvider.GetRequiredService<YouGDbContext>().Database.MigrateAsync();
+}
 
 app.Run();
 
