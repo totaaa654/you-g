@@ -1,6 +1,7 @@
-# Local development only. The API service (and a Postgres-in-container setup that mirrors
-# production) is added in Phase 8 — for now this just gives `dotnet run` / EF migrations
-# something to talk to without installing Postgres natively.
+# Local development only. `docker compose up` runs Postgres alone (the original use case: give
+# `dotnet run` / EF migrations something to talk to without installing Postgres natively) or
+# `docker compose --profile full up` also builds and runs the API itself in a container, mirroring
+# the backend/Dockerfile image used for real deployment.
 services:
   postgres:
     image: postgres:17-alpine
@@ -14,6 +15,26 @@ services:
       - "5432:5432"
     volumes:
       - youg_postgres_data:/var/lib/postgresql/data
+
+  api:
+    profiles: ["full"]
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: youg-api
+    restart: unless-stopped
+    depends_on:
+      - postgres
+    ports:
+      - "8080:8080"
+    environment:
+      # Dev-only placeholder values for the container network — never used outside your own
+      # machine. Real deployment (Railway) supplies its own via that platform's env vars instead.
+      ConnectionStrings__Default: Host=postgres;Port=5432;Database=youg;Username=youg;Password=youg_dev_password
+      Jwt__Issuer: youg-api
+      Jwt__Audience: youg-app
+      Jwt__SigningKey: dev-only-not-a-real-secret-+NQO8WlLNO2aJ47lT/+e3knrSfm37rK4DIZcmK/zDnXaCJGJjzm2EYhUu/2NNHiK
+      Jwt__AccessTokenLifetimeMinutes: "15"
 
 volumes:
   youg_postgres_data:
