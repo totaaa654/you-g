@@ -1,0 +1,12 @@
+bin/
+obj/
+**/bin/
+**/obj/
+tests/
+appsettings.Development.json
+appsettings.*.local.json
+**/wwwroot/uploads/
+firebase-service-account.json
+.vs/
+.vscode/
+*.user
